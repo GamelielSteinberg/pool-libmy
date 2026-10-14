@@ -23,7 +23,7 @@ int is_printable(char c)
 
 int my_showstr(char const *str)
 {
-    char hexa[5] = "0x00";
+    char hexa[4] = "\\00";
     int length = my_strlen(str);
 
     for (int i = 0; i < length; i++){
