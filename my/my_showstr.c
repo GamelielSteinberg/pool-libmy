@@ -8,7 +8,7 @@
 
 static void show_nonprintable(char *hexa)
 {
-    for (int i = 0; i < 5; i++){
+    for (int i = 0; i < 3; i++){
         my_putchar(hexa[i]);
     }
 }
@@ -31,8 +31,8 @@ int my_showstr(char const *str)
             my_putchar(str[i]);
         }
         if (!is_printable(str[i])){
-            hexa[2] = from_zero_to_15_in_hexa(str[i] / 16);
-            hexa[3] = from_zero_to_15_in_hexa(str[i] % 16);
+            hexa[1] = from_zero_to_15_in_hexa(str[i] / 16);
+            hexa[2] = from_zero_to_15_in_hexa(str[i] % 16);
             show_nonprintable(hexa);
         }
     }

@@ -4,20 +4,42 @@
 ** File description:
 ** my_showmem
 */
-#include <stdint.h>
 #include "include/my.h"
 
 /**
- * @brief Obtiens l'adresse mémoire d'une chaîne.
- * @param str Pointeur vers la chaîne.
- * @return L'adresse de type uintptr_t, affichable en hexa.
+ * @brief Donne "l'adresse mémoire" d'une chaîne.
+ * @param adress La chaîne dans laquelle stocker l'adresse.
+ * @param distance_to_beginning La longueur de chaîne déjà traitée.
  */
-static uintptr_t get_adress(char const *str)
+static void get_adress(char adress[], int distance_to_beginning)
 {
-    uintptr_t adress;
+    int i = 7;
 
-    adress = (uintptr_t)str;
-    return adress;
+    my_strcpy(adress, "00000000");
+    while (distance_to_beginning > 0){
+        adress[i] = from_zero_to_15_in_hexa(distance_to_beginning % 16);
+        distance_to_beginning /= 16;
+        i--;
+    }
+}
+
+/**
+ * @brief Vérifie la nécessité ou non d'un padding
+ * et l'insère si nécessaire.
+ * @param size La longueur restante de la chaîne à afficher.
+ */
+static void insert_padding(int size)
+{
+    int padding = 16 - size;
+
+    while (padding > 0){
+        my_putchar(' ');
+        my_putchar(' ');
+        if (padding % 2 == 0){
+            my_putchar(' ');
+        }
+        padding--;
+    }
 }
 
 /**
@@ -29,26 +51,18 @@ static uintptr_t get_adress(char const *str)
  */
 static void put_content_hexa(char const *str, int size)
 {
-    int padding = 16 - size;
-
     for (int i = 0; i < 16; i++){
         if (i >= size){
-            my_showstr(" ");
+            my_putchar(' ');
+            insert_padding(size);
+            return;
         }
         if (i % 2 == 0){
             my_putchar(' ');
         }
-        if (i < size){
-            my_put_nbr_hexa(str[i]);
-        }
+        my_put_nbr_hexa(str[i]);
     }
     my_putchar(' ');
-    if (padding > 0){
-        for (int i = 0; i < padding; i++){
-            my_putchar(' ');
-            my_putchar(' ');
-        }
-    }
 }
 
 /**
@@ -83,12 +97,12 @@ static void put_content(char const *str, int size)
  */
 int my_showmem(char const *str, int size)
 {
-    uintptr_t adress;
+    char adress[9];
     int actual_size = size;
 
     while (actual_size > 0){
-        adress = get_adress(&(str[size - actual_size]));
-        my_put_nbr_hexa(adress);
+        get_adress(adress, size - actual_size);
+        my_showstr(adress);
         my_putchar(':');
         put_content_hexa(&(str[size - actual_size]), actual_size);
         put_content(&(str[size - actual_size]), actual_size);
